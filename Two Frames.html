@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Two Frames | Rezzoware</title>
+<style>
+/* The stage is independent of the controls. Clean mode hides the UI for capture. */
+:root{color-scheme:dark;--ink:#151124;--panel:#211b34;--line:#3a3350;--text:#fff1d7;--mute:#bfb6d0;--mint:#72eadf;--gold:#ffbc37;--orange:#ff7530}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#110e1c;color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;font-weight:650;background:#312944;border:1px solid transparent;color:var(--text);padding:10px 14px;border-radius:9px;transition:background .12s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button:hover{background:#45385d}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+button:disabled:hover{background:none}
+svg{height:18px;width:18px;flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+#app{width:min(94%,1490px,calc(129vh + 343px));margin:0 auto;padding:clamp(14px,3vh,39px) 0}
+header,.row,.brand,.controlbar,.slot,.title{display:flex;align-items:center}
+header,.row,.controlbar{justify-content:space-between;gap:12px}
+header{margin-bottom:clamp(15px,3vh,30px)}
+.stripes{display:grid;gap:3px;transform:skewX(-25deg);margin:0 15px 0 5px}
+.stripes i{width:39px;height:9px;background:var(--orange)}
+.stripes i:nth-child(2){background:var(--gold)}
+.stripes i:nth-child(3){background:var(--mint)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.5vw,40px);font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1.1}
+h2{font-size:19px;letter-spacing:-.02em}
+.badge,.state,.tag,output,kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.badge,.state,.tag{letter-spacing:.1em;font-size:12px}
+.badge{border-left:1px solid #49405d;padding:5px 0 4px 19px;color:var(--mute);margin-left:19px;letter-spacing:.18em}
+kbd{background:#15112480;border:1px solid #8c81a85c;border-radius:4px;font-size:12px;padding:2px 6px;line-height:1.2}
+#hide{background:transparent;border-color:var(--line);font-size:14px;color:var(--mute)}
+#hide:hover{background:#282137}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,30%,410px);gap:clamp(14px,1.8vw,28px);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.monitor{padding:0}
+.stageline{padding:14px 18px;background:#211b34}
+.tag{color:var(--mute)}
+.state{color:var(--mute);display:inline-flex;align-items:center;gap:7px}
+.state::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.state.on{color:var(--mint)}
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;isolation:isolate;display:grid;place-items:center;background:#211931}
+#stage>*{position:absolute;display:block}
+#land{width:100%;height:100%;image-rendering:pixelated}
+#avatar{width:100%;height:100%;object-fit:contain}
+#avatar.demo{height:84%;image-rendering:pixelated;transform:translateY(2.5%)}
+#stage[data-bg=green]{background:#00ff00}
+#stage[data-bg=transparent]{background:repeating-conic-gradient(#413951 0 25%,#2e2840 0 50%) 0 0/32px 32px}
+#stage:not([data-bg=studio]) #land{display:none}
+.controlbar{padding:16px;flex-wrap:wrap}
+#manual{user-select:none;-webkit-user-select:none;touch-action:none;border-color:#ffca56;background:var(--gold);color:var(--ink);gap:10px}
+#manual kbd{background:transparent;border-color:#76511175}
+#manual:hover{background:#ffd374}
+#manual[aria-pressed=true]{background:var(--mint);border-color:var(--mint)}
+#backdrops{background:#151024;padding:3px;border-radius:10px;display:inline-flex;gap:1px}
+#backdrops button{font-size:13px;padding:9px 12px;color:var(--mute);background:transparent}
+#backdrops button:hover{color:white}
+#backdrops button[aria-pressed=true]{background:#413755;color:var(--text)}
+aside{display:grid;gap:clamp(12px,1.8vh,22px)}
+aside .panel{padding:clamp(15px,1.55vw,24px)}
+#mic{background:var(--mint);color:var(--ink);font-size:14px;padding:10px 12px}
+#mic:hover{background:#a1fff6}
+#mic[aria-pressed=true]{background:#4c2540;color:#ffc1a5}
+#mic[aria-pressed=true]:hover{background:#602d50}
+.meter-head{margin:19px 0 7px}
+.meter-head .tag{font-size:11px}
+output{color:var(--mint);font-size:14px;font-variant-numeric:tabular-nums}
+#db{color:var(--mute);font-size:13px}
+.meter{position:relative;height:13px;background:#120e21;border-radius:4px}
+#level{position:absolute;height:100%;width:100%;background:linear-gradient(90deg,var(--mint) 0 72%, var(--gold) 85%,var(--orange));clip-path:inset(0 100% 0 0);border-radius:4px}
+.meter:before{position:absolute;content:"";inset:0;z-index:1;background:repeating-linear-gradient(to right,transparent 0 7px,var(--panel) 7px 9px)}
+#gate{position:absolute;z-index:2;top:-3px;bottom:-3px;left:46.667%;width:2px;background:var(--gold)}
+label{font-weight:600;font-size:15px}
+.setting{margin:18px 0 0}
+input[type=range]{accent-color:var(--mint);cursor:pointer;width:100%;display:block;margin:8px 0 0;height:18px}
+#threshold{accent-color:var(--gold)}
+#thText{color:var(--gold)}
+.note{color:var(--mute);font-size:13px;line-height:1.45;margin-top:13px}
+.note.error{color:#ffbf91}
+#restore{background:none;font-size:13px;color:var(--mint);padding:5px}
+#restore:hover{color:#aefff7}
+.slot{margin-top:10px;gap:12px;padding:6px 10px 6px 7px;justify-content:flex-start;width:100%;font-size:14px;text-align:left;background:#171328;border:1px dashed #534669}
+.slot img{object-fit:contain;width:45px;height:45px;image-rendering:pixelated}
+.slot span{display:block;flex:auto;min-width:0}
+.slot small{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;margin-top:1px}
+.slot svg{color:var(--mute)}
+.slot:hover{background:#312649;border-color:var(--mint)}
+.slot.active{border-color:var(--mint);border-style:solid}
+body.clean{background:transparent;overflow:hidden}
+.clean #app,.clean .monitor,.clean main{padding:0;margin:0;width:100%;display:block;border:none;border-radius:0;background:transparent}
+.clean header,.clean aside,.clean .controlbar,.clean .stageline{display:none}
+.clean #stage{position:fixed;inset:0;height:100%;aspect-ratio:auto;cursor:none}
+.clean #stage[data-bg=transparent]{background:transparent}
+.clean #land{object-fit:cover}
+@media(max-width:1060px){.controlbar{padding:12px}#backdrops button{padding:8px}#manual{font-size:14px;padding:10px}}
+@media(max-height:740px)and(min-width:901px){#app{padding:12px 0}header{margin-bottom:12px}.stageline{padding:11px 16px}.controlbar{padding:12px}aside .panel{padding:14px}.setting,.meter-head{margin-top:12px}.note{margin-top:9px}.slot{margin-top:8px}.slot img{width:39px;height:39px}input[type=range]{margin-top:5px}}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}.badge{display:none}}
+@media(max-width:655px){aside{grid-template-columns:1fr}header{gap:6px}.stripes i{width:27px;height:6px}#hide{font-size:12px;padding:8px}.controlbar{justify-content:center}#backdrops button{padding:8px 10px}.slot img{width:40px;height:40px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand"><div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div><h1>Two Frames</h1><div class="badge">REZZOWARE</div></div>
+ <button id="hide" title="Press H or Esc to bring controls back">Hide controls <kbd>H</kbd></button>
+</header>
+<main>
+ <section class="panel monitor" aria-label="Avatar preview">
+  <div class="row stageline"><span class="tag">PREVIEW</span><span class="state" id="state">IDLE</span></div>
+  <div id="stage" data-bg="studio"><canvas id="land" aria-hidden="true" width="384" height="216"></canvas><img id="avatar" class="demo" alt="Idle avatar"></div>
+  <div class="controlbar">
+   <button id="manual" aria-pressed="false" aria-keyshortcuts="Space">Hold to talk <kbd>SPACE</kbd></button>
+   <div id="backdrops" role="group" aria-label="Background">
+     <button data-select="studio" aria-pressed="true">Studio</button>
+     <button data-select="green" aria-pressed="false">Green</button>
+     <button data-select="transparent" aria-pressed="false">Transparent</button>
+   </div>
+  </div>
+ </section>
+ <aside>
+  <section class="panel" aria-label="Microphone controls">
+   <div class="row"><h2>Microphone</h2><button id="mic" aria-pressed="false">Turn mic on</button></div>
+   <div class="row meter-head"><span class="tag">INPUT LEVEL</span><output id="db" aria-live="off">Mic off</output></div>
+   <div class="meter" aria-hidden="true"><div id="level"></div><div id="gate"></div></div>
+   <div class="setting">
+    <div class="row"><label for="threshold">Threshold</label><output id="thText" for="threshold">−32 dBFS</output></div>
+    <input id="threshold" type="range" min="-60" max="-10" step="1" value="-32">
+   </div>
+   <div class="setting">
+    <div class="row"><label for="hold">Hold</label><output id="holdText" for="hold">120 ms</output></div>
+    <input id="hold" type="range" min="0" max="500" step="10" value="120">
+   </div>
+   <p id="micNote" class="note" role="status">Space works with the mic off. Audio stays on this device and is never recorded.</p>
+  </section>
+  <section class="panel" aria-label="Avatar images">
+   <div class="row"><h2>Artwork</h2><button id="restore" disabled>Restore demo</button></div>
+   <input hidden id="idleFile" type="file" accept="image/png,.png"><input hidden id="talkFile" type="file" accept="image/png,.png">
+   <button id="idle" class="slot"><img alt=""><span>Idle PNG<small>Choose file</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg></button>
+   <button id="talk" class="slot"><img alt=""><span>Talking PNG<small>Choose file</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg></button>
+   <p class="note" id="artNote" role="status">Choose two transparent PNGs with matching canvas sizes. Keep the eyes in the same spot.</p>
+  </section>
+ </aside>
+</main>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+// These drawing helpers use integer pixels. Scale the canvas with CSS after drawing.
+function pixelArt(width,height,canvas=document.createElement('canvas')){
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');
+  const block=(x,y,w,h,ink)=>{ctx.fillStyle=ink;ctx.fillRect(x,y,w,h)};
+  const bevel=(x,y,w,h,s,ink)=>{
+    block(x+s,y,w-2*s,h,ink);
+    for(let i=1;i<=s;i++)block(x+s-i,y+i,w-2*s+2*i,h-2*i,ink);
+  };
+  const line=(x,y,x2,y2,ink,sz=1)=>{
+    const n=Math.max(1,Math.abs(x2-x),Math.abs(y2-y));
+    for(let i=0;i<=n;i++)block(Math.round(x+(x2-x)*i/n),Math.round(y+(y2-y)*i/n),sz,sz,ink);
+  };
+  return {block,bevel,line,canvas};
+}
+// The bundled mascot is two drawings on the exact same 96-pixel grid.
+function drawBot(talk){
+  const {block:b,bevel:r,line:l,canvas}=pixelArt(96,96);
+  const ink='#201631',shadow='#493657',milk='#fff1c8',tan='#ebaf81',rose='#be766d',
+    lemon='#ffca42',orange='#fb6b31',mint='#62f6d4',teal='#219fa3',blue='#193253',ice='#d5ffef';
+  l(55,22,69,8,ink,4); l(56,22,69,9,milk,1);
+  r(66,3,11,11,3,ink);r(68,5,7,7,2,orange);b(69,6,3,3,lemon);b(70,6,2,1,milk);
+  for(const x of [22,56]){
+    r(x,71,18,17,3,ink);r(x+3,74,12,8,2,shadow);
+    r(x-4,81,26,10,3,ink);r(x-2,82,22,6,2,tan);b(x-1,82,19,2,milk);
+    for(let i=0;i<4;i++)b(x+1+5*i,87,2,2,ink);
+  }
+  r(25,62,46,17,3,ink);r(27,65,42,12,3,shadow);
+  r(31,67,34,7,1,ink);b(33,69,15,3,teal);b(33,69,10,2,mint);
+  for(let i=0;i<3;i++)b(51+4*i,69,2,3,i===2?orange:lemon);
+  for(const side of [0,1]){
+    const x=side?79:6;
+    r(x,31,11,26,3,ink);r(x+2,34,7,20,1,teal);b(x+3,34,5,3,mint);
+    for(let i=0;i<3;i++)b(x+2,40+4*i,7,2,ink);
+    r(x+1,59,9,13,2,ink);r(x+3,62,5,8,1,shadow);
+    r(x-1,64,13,14,3,ink);r(x+1,66,9,9,2,orange);b(x+2,66,7,3,lemon);b(x+4,72,3,5,ink);
+  }
+  r(13,18,70,51,6,ink);r(15,20,66,47,5,rose);r(15,20,66,44,5,tan);
+  r(15,20,65,41,5,milk);b(19,21,44,2,'#fffbdf');
+  b(58,20,11,4,orange);b(69,20,4,4,lemon);
+  r(19,25,58,36,4,rose);r(19,24,58,36,4,ink);r(21,26,54,32,4,shadow);
+  r(22,28,52,29,4,ink);r(23,29,50,27,3,blue);
+  l(25,38,32,31,'#325074',2);l(25,42,29,38,'#325074');
+  for(const x of [31,57]){
+    r(x,34,8,11,2,teal);r(x+1,34,6,10,1,mint);b(x+2,35,3,3,ice);
+    b(x-3,46,8,2,'#f87c78');
+  }
+  if(talk){r(41,45,14,10,2,mint);r(43,47,10,7,1,ink);r(44,51,8,3,1,'#ff9b70');b(46,51,5,1,'#ffd16d')}
+  else {b(41,47,3,2,mint);b(44,49,8,2,mint);b(52,47,3,2,mint)}
+  for(let i=0;i<5;i++)b(22+4*i,62,2,3,rose);
+  b(68,62,6,2,teal);b(68,62,4,1,mint);b(61,62,4,2,orange);
+  return {src:canvas.toDataURL(),name:'Choose file',width:96,height:96};
+}
+// The scenery is a separate layer so it can be replaced or hidden for OBS.
+function drawStudio(){
+  const {block:b,line:l}=pixelArt(384,216,$('land'));
+  const stops=[[0,[47,34,84]],[65,[168,86,134]],[119,[255,145,98]],[158,[255,203,116]]];
+  for(let i=1;i<stops.length;i++){
+    const [a,c]=stops[i-1],[z,d]=stops[i];
+    for(let y=a;y<z;y++){
+      let v=Math.floor(20*(y-a)/(z-a))/20;
+      b(0,y,384,1,'rgb('+c.map((k,n)=>Math.round(k+v*(d[n]-k))).join(',')+')');
+    }
+  }
+  for(let i=0;i<62;i++)b((i*179+95)%379,(i*97+5)%67,1,1,i%3?'#ffdaab88':'#fff3cdcc');
+  for(let y=-37;y<=37;y++){
+    let x=Math.round(Math.sqrt(37*37-y*y));
+    if(y<4||y%8>Math.trunc((y+2)/10))b(297-x,82+y,2*x+1,1,'#ffdf92');
+  }
+  for(let [x,y] of [[20,45],[62,58],[257,73],[332,43],[6,98]]){
+    l(x,y,x+35,y,'#f5a89e99');b(x+12,y-2,15,2,'#f5a89e99');b(x+21,y-3,8,1,'#f5a89e99');
+    b(x+30,y+2,18,1,'#ffcea888');
+  }
+  const hills=(points,color,light)=>{
+    for(let i=1;i<points.length;i++){
+      const [x,y]=points[i-1],[u,v]=points[i];
+      for(let k=x;k<u;k++){
+        const height=Math.round(y+(v-y)*(k-x)/(u-x));
+        b(k,height,1,217-height,color);
+        if(y<v)b(k,height,1,3,light);
+      }
+    }
+  };
+  hills([[0,123],[24,113],[43,112],[51,84],[79,84],[83,100],[89,101],[91,92],[106,92],[112,108],[133,114],[158,139],[224,132],[246,118],[268,115],[278,102],[295,102],[309,113],[318,110],[330,92],[348,92],[358,105],[384,110]],'#9f527e','#e67b7d');
+  hills([[0,116],[22,106],[35,108],[54,132],[93,135],[104,144],[203,141],[267,132],[301,133],[329,117],[354,111],[372,104],[384,103]],'#63406e','#a45b88');
+  hills([[0,134],[15,132],[50,145],[82,154],[196,153],[292,152],[340,144],[384,139]],'#402d59','#5b3565');
+  b(0,166,384,50,'#2e2248');
+  for(let y of [167,171,178,190,210])b(0,y,384,1,'#664165');
+  for(let i=-10;i<=10;i++)l(192+20*i,166,192+54*i,215,'#523563');
+  for(let y=-6;y<=6;y++){let x=Math.round(79*Math.sqrt(1-y*y/36));b(192-x,192+y,2*x,1,'#191633')}
+}
+// The optional OBS helper replaces this line with the two PNG paths at launch.
+const fallback=[drawBot(false),drawBot(true)];
+drawStudio();
+const slots=[$('idle'),$('talk')], pickers=[$('idleFile'),$('talkFile')];
+let pair=fallback,pending=[null,null],requested=[0,0],speaking=false;
+const initialArt=$('artNote').textContent,initialMic=$('micNote').textContent;
+// A boolean becomes index 0 or 1. Changing the image source keeps the framing still.
+function refresh(){
+  $('avatar').src=pair[+speaking].src;
+  $('avatar').classList.toggle('demo',pair===fallback);
+  $('avatar').alt=speaking?'Talking avatar':'Idle avatar';
+  $('state').textContent=speaking?'TALKING':'IDLE';
+  $('state').classList.toggle('on',speaking);
+  slots.forEach((btn,i)=>{
+    const asset=pending[i]||pair[i];
+    btn.querySelector('img').src=asset.src;
+    btn.querySelector('small').textContent=asset.name;
+    btn.classList.toggle('active',i===+speaking);
+    btn.title=asset.name;
+  });
+  $('restore').disabled=!pending.some(Boolean);
+}
+function message(id,text,error=false){
+  $(id).textContent=text;
+  $(id).classList.toggle('error',error);
+}
+// Read the PNG header before decoding, then sample a thumbnail for transparency.
+async function loadPNG(file){
+  const raw=new Uint8Array(await file.slice(0,24).arrayBuffer());
+  if(raw.length!==24||![137,80,78,71,13,10,26,10].every((v,i)=>v===raw[i]))
+    throw new Error('Choose a PNG image.');
+  const view=new DataView(raw.buffer),width=view.getUint32(16),height=view.getUint32(20);
+  if(!width||!height||width>8192||height>8192||width*height>16777216)
+    throw new Error('Use a PNG up to 16 megapixels and 8192 pixels per side.');
+  const src=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=src; await img.decode();
+    const test=document.createElement('canvas');test.width=test.height=128;
+    const ctx=test.getContext('2d');ctx.drawImage(img,0,0,128,128);
+    const pixels=ctx.getImageData(0,0,128,128).data;
+    let alpha=false;
+    for(let i=3;i<pixels.length;i+=4)if(pixels[i]<255){alpha=true;break}
+    return {name:file.name,src,width,height,alpha};
+  }catch(e){URL.revokeObjectURL(src);throw new Error('Couldn’t open that file. Export it as a standard PNG.')}
+}
+// Release temporary browser URLs only after the active and pending pairs let go.
+function free(...candidates){
+  for(const im of new Set(candidates)){
+    if(im&&!pair.includes(im)&&!pending.includes(im)&&!fallback.includes(im))URL.revokeObjectURL(im.src);
+  }
+}
+function restore(){
+  const old=[...pending,...pair];
+  pair=fallback;pending=[null,null];requested=requested.map(x=>x+1);
+  refresh();free(...old);message('artNote',initialArt);
+}
+// A late decode must not replace a newer choice. Commit the pair only on a size match.
+async function choose(i,file){
+  if(!file)return;
+  const id=++requested[i];
+  try{
+    const asset=await loadPNG(file);
+    if(requested[i]!==id){free(asset);return}
+    const old=[...pending,...pair];
+    pending[i]=asset;
+    const [a,b]=pending;
+    if(!a||!b)message('artNote','Now choose the '+(a?'Talking':'Idle')+' PNG. Match '+asset.width+' × '+asset.height+' pixels.');
+    else if(a.width!==b.width||a.height!==b.height)
+      message('artNote','Idle is '+a.width+' × '+a.height+'. Talking is '+b.width+' × '+b.height+'. Match canvas sizes to switch the preview.',true);
+    else{
+      pair=pending.slice();
+      if(a.alpha&&b.alpha)message('artNote',a.width+' × '+a.height+' pixels. Hold Space to check alignment.');
+      else message('artNote','One or both images look opaque. Export with transparency to remove the background.',true);
+    }
+    refresh();free(...old);
+  }catch(e){if(requested[i]===id)message('artNote',e.message,true)}
+}
+slots.forEach((btn,i)=>{
+  btn.onclick=()=>pickers[i].click();
+  pickers[i].onchange=()=>{choose(i,pickers[i].files[0]);pickers[i].value=''};
+});
+$('restore').onclick=restore;
+const buttons=[...$('backdrops').querySelectorAll('button')];
+buttons.forEach(btn=>btn.onclick=()=>{
+  $('stage').dataset.bg=btn.dataset.select;
+  buttons.forEach(other=>other.setAttribute('aria-pressed',String(btn===other)));
+});
+// Switching to a clean capture hides controls but keeps the current input live.
+function clean(show){
+  document.body.classList.toggle('clean',show);
+  if(show)document.activeElement.blur();
+}
+$('hide').onclick=()=>clean(true);
+$('stage').onclick=()=>clean(false);
+let space=false,pressed=false,lastHigh=-Infinity,level=-Infinity;
+let mic=null;
+// Display digital signal level relative to full scale. Silence falls below the meter.
+const dbText=x=>String(x).replace('-','−')+' dBFS';
+function sliders(){
+  $('thText').textContent=dbText(+$('threshold').value);
+  $('gate').style.left=(100*(60+(+$('threshold').value))/60)+'%';
+  $('holdText').textContent=$('hold').value+' ms';
+  $('threshold').setAttribute('aria-valuetext',$('thText').textContent);
+  $('hold').setAttribute('aria-valuetext',$('holdText').textContent);
+}
+$('threshold').oninput=$('hold').oninput=sliders;sliders();
+// The gate opens immediately. Hold bridges short gaps between syllables.
+function update(now=performance.now()){
+  const loud=space||pressed||level>=+$('threshold').value;
+  if(loud)lastHigh=now;
+  const open=loud||now-lastHigh<+$('hold').value;
+  if(open!==speaking){speaking=open;refresh()}
+}
+// Keyboard and on-screen button feed the same gate and release on lost focus.
+function manual(){
+  $('manual').setAttribute('aria-pressed',String(pressed||space));update();
+}
+$('manual').onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  e.preventDefault();$('manual').setPointerCapture(e.pointerId);pressed=true;manual();
+};
+$('manual').onpointercancel=$('manual').onpointerup=$('manual').onlostpointercapture=()=>{pressed=false;manual()};
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey)return;
+  if(e.key==='Escape'){clean(false);return}
+  if(e.key.toLowerCase()==='h'){if(!e.repeat)clean(!document.body.classList.contains('clean'));return}
+  const key=e.code==='Space'||(e.key==='Enter'&&e.target===$('manual'));
+  if(!key)return;
+  if(e.target.tagName==='BUTTON'&&e.target!==$('manual')&&e.target.matches(':focus-visible'))return;
+  e.preventDefault();space=true;manual();
+});
+window.addEventListener('keyup',e=>{
+  if(e.code==='Space'||e.key==='Enter'){space=false;manual()}
+});
+window.addEventListener('blur',()=>{space=pressed=false;manual()});
+document.addEventListener('click',e=>{if(e.detail>0&&e.target.closest('button'))e.target.closest('button').blur()});
+// Invalidate pending permission requests as well as closing active tracks.
+function stop(info=initialMic,err=false){
+  const old=mic;mic=null;
+  if(old){
+    if(old.stream)old.stream.getTracks().forEach(t=>t.stop());
+    if(old.context)old.context.close().catch(()=>{});
+  }
+  $('mic').textContent='Turn mic on';$('mic').setAttribute('aria-pressed','false');
+  $('db').textContent='Mic off';$('level').style.clipPath='inset(0 100% 0 0)';
+  message('micNote',info,err);
+  level=-Infinity;lastHigh=-Infinity;update();
+}
+// Only a click requests permission. The analyser has no speaker connection.
+async function start(){
+  const state={};mic=state;
+  $('mic').textContent='Cancel';$('mic').setAttribute('aria-pressed','true');
+  message('micNote','Allow access to the microphone to drive the avatar.');
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!navigator.mediaDevices?.getUserMedia||!AC)
+      return stop('Mic unavailable here. Try localhost or hold Space to test.',true);
+    state.context=new AC();
+    await state.context.resume();
+    if(mic!==state)return;
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    if(mic!==state){stream.getTracks().forEach(t=>t.stop());return}
+    state.stream=stream;
+    stream.getAudioTracks()[0].onended=()=>{if(mic===state)stop('Mic disconnected. Reconnect it and try again.',true)};
+    const src=state.context.createMediaStreamSource(stream);
+    const meter=state.context.createAnalyser();meter.fftSize=2048;
+    src.connect(meter);
+    state.data=new Float32Array(meter.fftSize);
+    state.src=src;state.meter=meter;
+    $('mic').textContent='Turn mic off';$('db').textContent='Listening';
+    message('micNote','Set the gold line above room noise and below speech. Hold bridges short pauses.');
+  }catch(e){
+    if(mic===state)stop(e.name==='NotAllowedError'?'Mic access denied. Check your permissions or hold Space to test.':'No working mic. Check your device or hold Space to test.',true);
+  }
+}
+$('mic').onclick=()=>mic?stop():start();
+window.addEventListener('pagehide',()=>{space=pressed=false;stop()});
+let nextRead=0;
+// Convert mean-square audio energy to dBFS. Reuse the buffer on each display tick.
+function tick(now){
+  if(mic?.meter){
+    mic.meter.getFloatTimeDomainData(mic.data);
+    let energy=0;
+    for(const v of mic.data)energy+=v*v;
+    level=10*Math.log10(energy/mic.data.length);
+    const width=Math.min(100,Math.max(0,(level+60)/60*100));
+    $('level').style.clipPath='inset(0 '+(100-width)+'% 0 0)';
+    if(now>=nextRead){nextRead=now+80;$('db').textContent=level< -60?'Below −60 dBFS':dbText(Math.round(level))}
+  }
+  update(now);
+  requestAnimationFrame(tick);
+}
+refresh(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

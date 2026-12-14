@@ -1,0 +1,6 @@
+Potato Studio.html
+.DS_Store
+__pycache__/
+*.zip
+*.pyc
+*.potato.json

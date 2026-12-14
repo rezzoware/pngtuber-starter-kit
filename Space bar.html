@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two pictures • Rezzoware</title>
+<style>
+  body { margin:0; min-height:100svh; display:grid; place-content:center;
+         text-align:center; background:#190f2c; color:#fff1cf; font:1.1rem system-ui }
+  img { width:min(65vw,46vh,384px); margin:auto; image-rendering:pixelated }
+  kbd { padding:.2em .6em; color:#190f2c; background:#ffc438; font:bold 1em monospace }
+</style>
+<!-- Keep both PNGs beside this file and give them identical canvas sizes. -->
+<img id="face" src="idle.png" alt="A smiling potato">
+<p>Hold <kbd>Space</kbd> to talk.</p>
+<script>
+  const face = document.querySelector('#face');
+  // Preload the other drawing so the first keypress is instant.
+  const talking = new Image();
+  talking.src = 'talking.png';
+  function show(open) {
+    face.src = open ? talking.src : 'idle.png';
+    face.alt = open ? 'A talking potato' : 'A smiling potato';
+  }
+  window.addEventListener('keydown', event => {
+    if (event.code !== 'Space') return;
+    event.preventDefault();
+    if (!event.repeat) show(true);
+  });
+  window.addEventListener('keyup', event => {
+    if (event.code === 'Space') show(false);
+  });
+  // If you switch apps mid-sentence the browser may miss the key release.
+  window.addEventListener('blur', () => show(false));
+</script>
+</html>
