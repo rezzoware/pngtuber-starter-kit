@@ -4,6 +4,8 @@
 
 **[Download the ready-to-run ZIP](https://github.com/rezzoware/pngtuber-starter-kit/releases/latest/download/Two-Frames-Starter.zip)** · [Build with an AI assistant](Build%20prompts.md) · [OBS setup](#optional-obs-demo-for-the-simple-two-picture-version) · [Reuse and credits](REUSE.md)
 
+**[Follow the illustrated tutorial](https://rezzoware.com/?rw_screen=pngtuber)** · [Watch the full episode on YouTube (11:30)](https://youtu.be/C6lHTHUzro4)
+
 [![Two Frames playing the potato over a pixel sunset, with microphone controls and the OBS output address](screenshots/controller.jpg)](screenshots/controller.jpg)
 
 *The two-image potato in the OBS helper. You can test it with Space while the mic is off.*
@@ -21,6 +23,14 @@ Extract the downloaded folder. Open **Space bar.html** on your computer and pres
 ### Building from source
 
 The release ZIP includes the generated **Potato Studio.html**. If you cloned the repository or downloaded GitHub’s source archive, run `python3 "Potato Studio/build.py"` from the project root, or `py -3 "Potato Studio/build.py"` on Windows. Python 3.9 or newer is enough. The other two HTML examples work as they are. Run `node "Potato Studio/check.mjs"` with Node 18+ for a camera-free rig check.
+
+## Build along with Rez
+
+[<img src="https://i.ytimg.com/vi/C6lHTHUzro4/maxresdefault.jpg" alt="Watch I Built My Own VTuber Software With AI on YouTube" width="520">](https://youtu.be/C6lHTHUzro4)
+
+[Watch from the start](https://youtu.be/C6lHTHUzro4) · [Two PNGs · 1:50](https://youtu.be/C6lHTHUzro4?t=110) · [Microphone · 2:53](https://youtu.be/C6lHTHUzro4?t=173) · [Head turns · 5:02](https://youtu.be/C6lHTHUzro4?t=302) · [OBS · 9:43](https://youtu.be/C6lHTHUzro4?t=583)
+
+Try the talking potato right in the [written tutorial](https://rezzoware.com/?rw_screen=pngtuber#start). You can test it with Space before giving the app access to a mic or camera.
 
 ## Try Potato Studio in one minute
 
