@@ -4,7 +4,9 @@
 
 **[Download the ready-to-run ZIP](https://github.com/rezzoware/pngtuber-starter-kit/releases/latest/download/Two-Frames-Starter.zip)** · [Build with an AI assistant](Build%20prompts.md) · [OBS setup](#optional-obs-demo-for-the-simple-two-picture-version) · [Reuse and credits](REUSE.md)
 
-![The same pixel potato drawn at nineteen angles](Potato%20Studio/art/all-views.png)
+[![Two Frames playing the potato over a pixel sunset, with microphone controls and the OBS output address](screenshots/controller.jpg)](screenshots/controller.jpg)
+
+*The two-image potato in the OBS helper. You can test it with Space while the mic is off.*
 
 ## Your first 30 seconds
 
@@ -22,6 +24,10 @@ The release ZIP includes the generated **Potato Studio.html**. If you cloned the
 
 ## Try Potato Studio in one minute
 
+[![Potato Studio showing the Curious expression, face tracking controls, motion sliders and 19-view pose board](screenshots/rig.jpg)](screenshots/rig.jpg)
+
+*Curious, looking up and to the right. Click a pose and try a different expression without turning on the camera.*
+
 1. Open **Potato Studio.html** in a desktop browser and press **Play demo**. Stop it to take control.
 2. Drag across the scene to move the little dot eyes. Double-click to look straight ahead. Press **3** for the raised eyebrow and try **Wink L**. Press **0** to return to Auto.
 3. Choose **Try Pocket CRT** in **Art room**. The same controls work on the tiny TV. Choose **Use potato** to switch back. **Save rig** before switching if you made edits.
@@ -32,6 +38,13 @@ The release ZIP includes the generated **Potato Studio.html**. If you cloned the
 **Streaming the tracked potato?** Launch `python3 "Potato Studio.py"` from this folder, or `py -3 "Potato Studio.py"` on Windows. Open the printed controller address. Use **Copy address** for the transparent OBS Browser Source. The [full guide](Potato%20Studio/README.md#stream-with-obs) covers setup and troubleshooting.
 
 The rest of this page covers the simpler two-picture version, including its separate OBS helper.
+
+<details>
+<summary>See all 19 potato drawings</summary>
+
+![The same potato at nineteen angles](Potato%20Studio/art/all-views.png)
+
+</details>
 
 ## The two-picture version
 
@@ -75,6 +88,14 @@ This example uses the two PNGs in this folder. It needs Python 3.9 or newer on t
 The helper listens only on the local computer. It serves the two PNGs to the output and relays the open or closed mouth state. It never transmits microphone audio. Other programs on the same computer can access the output while it runs. The supplied Python example does not control OBS. It leaves your scenes, stream settings and accounts alone.
 
 If the port is busy, add `--port 47833` to the command and copy the new address. The video uses the Two Frames helper. By default, open `http://127.0.0.1:47832/` in your browser. Under **OBS output**, **Copy address** gives you `http://127.0.0.1:47832/avatar` for OBS. If you change the port, use the addresses from the running helper. If you built your own app, copy its transparent output link.
+
+### One avatar, two OBS scenes
+
+| Gameplay | Chatting |
+| --- | --- |
+| [![The talking potato in the lower right of Sunset Relay](screenshots/gameplay.png)](screenshots/gameplay.png) | [![The same potato enlarged and centered in a workshop](screenshots/chatting.png)](screenshots/chatting.png) |
+
+These are frames from the OBS recording. In the second scene, choose **Add Existing** for the same Browser Source. Resize it in the scene and keep one controller running. In this demo the recording of Rez’s voice drives the mouth.
 
 ## Capture the stage
 
