@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="session" content="@SESSION@">
+<title>Potato Studio | Rezzoware</title>
+<link rel="stylesheet" href="/stage.css">
+</head>
+<body>
+<!-- CSS, artwork and the offline runtime are bundled by build.py. Keep the
+    controller and monitor separate so controls never show up in OBS. -->
+<header><div class="brand"><span aria-hidden="true" class="bars"></span>REZZOWARE</div><div class="series">TWO FRAMES <span>/</span> RIG 02</div></header>
+<main>
+<div class="intro"><h1>Potato Studio</h1><span class="badge" id="source">Manual</span></div>
+<div class="grid">
+<!-- Away from a camera, drag across the monitor to aim the eyes. -->
+<section aria-label="Avatar monitor" class="monitor">
+<div class="display" id="display">
+  <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="sunset" aria-hidden="true">
+   <defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#66578f"/><stop offset=".42" stop-color="#fa9c82"/><stop offset=".72" stop-color="#ffce86"/></linearGradient>
+   <pattern id="dust" width="66" height="18" patternUnits="userSpaceOnUse"><path d="M1 6h9v1H1zm33 8h15v1H34zm18-9h4v1h-4z" fill="#e99171" opacity=".38"/></pattern></defs>
+   <path fill="url(#sky)" d="M0 0h320v180H0z"/>
+   <circle cx="243" cy="81" r="38" fill="#ffe6a0"/>
+   <path stroke="#fca184" stroke-width="2" d="M202 85h80M202 91h80M202 98h80M202 106h80"/>
+   <path fill="#ffcd98" d="M0 51h45v-2H27v-2h36v1h10v2H48v2H0zM275 36h23v-2h13v1h9v2h-45zM76 31h22v1H76z"/>
+   <path fill="#ce7771" d="M0 108h14v-2h10v-4h7v-7h5l2-10h13v6h5v7h8l11 12h28v-5h21v3h47v-4h21v-5h24v4h14l9 9h38v-11h25l5-10h13v54H0z"/>
+   <path fill="#994e61" d="M0 105h11v5h9v3h38l13-12h3l5-14h4V77h22v5h3v15h5l5 9 20 9h55l7-5h15v-5h7v-3h6l5-8h5l7-17h20v8h4l4 14h6l4 5h12l15-8v50H0z"/>
+   <path fill="#e08465" d="M81 90l3-12h10l-3 11-9 12h-8zm152 10 8-13 6-9h7l-6 16-14 8h-7zm22-9 1-13h3v12l-3 7h-6z"/>
+   <path fill="#804358" d="M0 113h15v3h38l21-5h34v7h40v-3h76v-6h23l13-10h13l9 9h38v16H0z"/>
+   <path fill="#bf6561" d="M0 121h320v59H0z"/><path fill="url(#dust)" d="M0 121h320v59H0z"/>
+   <path fill="#743857" d="M0 131l36 6 3 5 35 4 10 12 50 5h75l16-6 50-11 16-12 29-4v50H0z"/>
+   <path fill="#452746" d="M0 141h19l6 8h27l11 9 23 3 10 7 53 3 40-1 37-6 16-5 14-6 24-1 11-12h29v40H0z"/>
+   <path fill="#291d38" d="M0 142l32 12 40 11 70 5h44l74-9 60-19v38H0zM21 153v-47h5v17h4v-10h4v12l-3 3h-5v26zm-8-34h4v12h7v5h-8l-3-4zm272 37v-23h3v10h4v-6h3v9h-7v10z"/>
+  </svg>
+  <div id="shade"></div>
+  <div id="frame"><canvas width="96" height="96" id="actor" aria-label="Potato preview"></canvas></div>
+  <div id="pos">Level · center</div>
+  <span id="speech">Idle</span><span id="feeling">Natural</span>
+</div>
+<div class="tools"><div class="switches"><button id="sun" aria-pressed="true">Sunset</button><button id="clear" aria-pressed="false">Alpha</button></div>
+<button id="demo"><span aria-hidden="true">▶</span> Play demo</button></div>
+</section>
+<section class="camera module">
+ <div class="sectionline"><h2>Face tracking</h2><span class="small">MEDIAPIPE</span></div>
+ <div class="buttons"><button class="primary" id="cam">Start camera</button><button id="reset" disabled>Recenter</button></div>
+ <p id="status" role="status">Camera off. Try the pose board or play the demo first.</p>
+ <div class="meters">
+ <label>Left eye<meter id="left" max="1" value="0"></meter></label>
+ <label>Right eye<meter id="right" max="1" value="0"></meter></label>
+ <label>Mouth<meter id="mouth" max="1" value="0"></meter></label>
+ </div>
+ <div class="meters extra">
+ <label>Left brow<meter id="meterL" min="-1" max="1" value="0"></meter></label>
+ <label>Right brow<meter id="meterR" min="-1" max="1" value="0"></meter></label>
+ <label>Head roll<output id="degrees">0°</output></label>
+ </div>
+ <div class="tune"><label for="gain">Turn sensitivity</label><output id="gainValue" for="gain">1.0×</output></div>
+ <input id="gain" type="range" min=".6" max="2" value="1" step=".1">
+ <div class="test"><button id="ready">Test model</button><span id="model">Local files</span></div>
+ <video muted playsinline hidden id="input"></video>
+</section>
+<!-- Each section is a separate hands-on exercise in the README. -->
+<section class="module express">
+ <div class="sectionline"><h2>Expressions</h2><span class="small">KEYS 0 TO 6</span></div>
+ <div id="feelings"></div>
+ <p id="exprHelp">Auto reads your face. A preset holds the mood while you turn, blink and talk.</p>
+ <div class="hands"><button id="talk" aria-pressed="false">Talk <kbd>Space</kbd></button><button id="winkL" aria-pressed="false">Wink L</button><button id="blink" aria-pressed="false">Blink</button><button id="winkR" aria-pressed="false">Wink R</button></div>
+</section>
+<section class="module control">
+ <div class="sectionline"><h2>Motion</h2><button id="zero">Reset</button></div>
+ <div id="manualSliders"></div>
+ <div class="checks"><label><input type="checkbox" id="follow" checked> Gaze</label><label><input type="checkbox" id="brows" checked> Brows</label><label><input type="checkbox" id="blinkIdle" checked> Idle blink</label></div>
+</section>
+<section class="board module">
+ <div class="sectionline"><h2>Pose board</h2><span class="small">19 VIEWS</span></div>
+ <div id="poses" aria-label="Select a head angle"></div>
+ <p>Pick a pose to enter manual mode. Drag across the preview to look around.</p>
+</section>
+<section class="module stream">
+ <div class="sectionline"><h2>OBS output</h2><span class="small" id="linkstate">CONNECTING</span></div>
+ <p>Use a 1280 × 720 Browser Source. Only your character appears on stream.</p>
+ <input id="url" aria-label="Browser Source address" readonly>
+ <div class="buttons"><button class="gold" id="copy">Copy address</button><a href="/avatar" target="_blank" rel="noopener">Preview ↗</a></div>
+ <p class="note">Keep this tab visible. Add audio separately in OBS.</p>
+</section>
+</div>
+<!-- Editing uses an unrotated, full-size reference frame. -->
+<section class="module editor">
+ <div class="sectionline"><h2>Art room</h2><span id="artName" class="small">Potato</span></div>
+ <p>Swap in a blank character on a transparent PNG. Use one square or a vertical strip of 19 squares. Use Save rig before switching.</p>
+ <div class="files">
+ <button id="loadRig" class="primary">Load PNG or rig</button><input hidden id="file" type="file" accept=".png,.json">
+ <button id="example">Try Pocket CRT</button><button id="original">Use potato</button>
+ <button id="saveRig" class="gold">Save rig</button></div>
+ <p role="status" id="fileStatus">You can adjust the eyes and mouth on each drawing. The rig is stored in this tab until you save it.</p>
+ <details id="edit"><summary>Place eyes and mouth</summary>
+ <div class="editGrid">
+  <div><canvas id="map" width="96" height="96" aria-label="Face placement preview"></canvas></div>
+  <div>
+   <div class="sectionline"><label for="editView">Drawing</label><select id="editView"></select></div>
+   <div class="hands parts"><button id="p0" aria-pressed="true">Left eye</button><button id="p1" aria-pressed="false">Right eye</button><button id="p2" aria-pressed="false">Mouth</button></div>
+   <div id="axes"></div>
+   <div class="checks"><label><input type="checkbox" checked id="linked"> Move all views</label><label><input type="checkbox" id="cheeks"> Blush</label><label><input type="checkbox" id="visible"> Visible</label></div>
+   <p>Drag the selected point or use the sliders. Visibility applies to the selected drawing. Disable Move all views to fine-tune one angle.</p>
+  </div>
+ </div></details>
+</section>
+<footer><span>Camera frames stay in this tab. No mic or recording.</span><span>REZZOWARE / POTATO 02</span></footer>
+</main>
+<script type="module" src="/panel.mjs"></script>
+</body></html>
